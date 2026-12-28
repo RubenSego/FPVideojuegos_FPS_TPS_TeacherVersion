@@ -66,6 +66,20 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
+    public bool Heal(int amount)
+    {
+        if (amount <= 0 || IsDead || currentLives >= startingLives)
+        {
+            return false;
+        }
+
+        int before = currentLives;
+        currentLives = Mathf.Min(currentLives + amount, startingLives);
+        Debug.Log($"[Heal] frame={Time.frameCount} amount={amount} {before} -> {currentLives}/{startingLives}", this);
+        LivesChanged?.Invoke(currentLives);
+        return true;
+    }
+
     private void Die()
     {
         // Disabling a script stops its Update, and OnDisable turns off its input actions:
