@@ -14,6 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponSO
   weaponName: Machine Gun
   damage: 1
+  ammoType: 1
+  maxReserveAmmo: 120
+  startingReserveAmmo: 60
+  magazineSize: 30
   fireRate: 10
   isAutomatic: 1
   range: 80

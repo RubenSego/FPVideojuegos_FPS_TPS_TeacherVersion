@@ -29,12 +29,26 @@ public class Weapon : MonoBehaviour
     [Tooltip("Action that fires the weapon. You can add more bindings, like <Gamepad>/rightTrigger")]
     [SerializeField] private InputAction shootAction = new InputAction("Shoot", InputActionType.Button, "<Mouse>/leftButton");
 
+    [Header("Ammo Runtime")]
+    [SerializeField] private AmmoInventory ammoInventory;
+    [SerializeField] private AmmoType ammoType = AmmoType.Pistol;
+    [SerializeField] private int ammoPerShot = 1;
+
+    [Header("Overlay")]
+    [SerializeField] private bool showAmmoOverlay = true;
+
     private WeaponSO currentWeapon;
     private WeaponModel firstPersonModel;
     private WeaponModel thirdPersonModel;
 
     // Time.time when the weapon can shoot again (fire rate).
     private float nextShotTime;
+
+    private void Awake()
+    {
+        if (ammoInventory == null)
+            ammoInventory = GetComponentInParent<AmmoInventory>();
+    }
 
     private void OnEnable()
     {
@@ -55,6 +69,10 @@ public class Weapon : MonoBehaviour
         currentWeapon = weapon;
         firstPersonModel = firstPerson;
         thirdPersonModel = thirdPerson;
+        if (currentWeapon != null)
+        {
+            ammoType = currentWeapon.AmmoType;
+        }
     }
 
     private void Update()
@@ -87,6 +105,10 @@ public class Weapon : MonoBehaviour
     /// </summary>
     private void Shoot()
     {
+        // Ammo: if we have an ammo inventory, we consume ammo. If we don't have enough, we don't shoot.
+        if (ammoInventory != null && ammoInventory.ConsumeAmmo(ammoType, ammoPerShot) < ammoPerShot)
+            return;
+
         WeaponModel model = GetVisibleModel();
 
         // The muzzle flash and the kickback play on every shot, even when we shoot at the sky and hit nothing.
@@ -134,6 +156,18 @@ public class Weapon : MonoBehaviour
         {
             enemyHealth.TakeDamage(currentWeapon.Damage);
         }
+    }
+
+    private void OnGUI()
+    {
+        if (!showAmmoOverlay || currentWeapon == null)
+            return;
+
+        string text = ammoInventory != null
+            ? $"{ammoType}: {ammoInventory.GetAmmo(ammoType)} / {ammoInventory.GetMaxAmmo(ammoType)}"
+            : $"{ammoType}: sin AmmoInventory";
+
+        GUI.Box(new Rect(12, 12, 240, 32), text);
     }
 
     /// <summary>

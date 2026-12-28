@@ -36,6 +36,15 @@ public class WeaponSO : ScriptableObject
     [Header("Stats")]
     [Tooltip("Damage done to an enemy with each shot")]
     [SerializeField] private int damage = 1;
+    [Header("Ammo")]
+    [Tooltip("Ammo pool type used by this weapon")]
+    [SerializeField] private AmmoType ammoType = AmmoType.Pistol;
+    [Tooltip("Maximum reserve ammo allowed for this weapon")]
+    [SerializeField] [Min(0)] private int maxReserveAmmo = 120;
+    [Tooltip("Starting reserve ammo for this weapon")]
+    [SerializeField] [Min(0)] private int startingReserveAmmo = 60;
+    [Tooltip("Magazine size for this weapon")]
+    [SerializeField] [Min(1)] private int magazineSize = 30;
     [Tooltip("Shots per second")]
     [SerializeField] private float fireRate = 4f;
     [Tooltip("Automatic: keeps shooting while the button is held. Not automatic: one shot per click")]
@@ -76,6 +85,10 @@ public class WeaponSO : ScriptableObject
     public float FireRate => fireRate;
     public bool IsAutomatic => isAutomatic;
     public float Range => range;
+    public AmmoType AmmoType => ammoType;
+    public int MaxReserveAmmo => maxReserveAmmo;
+    public int StartingReserveAmmo => startingReserveAmmo;
+    public int MagazineSize => magazineSize;
     public bool CanZoom => canZoom;
     public float ZoomFieldOfView => zoomFieldOfView;
     public float ZoomSensitivity => zoomSensitivity;

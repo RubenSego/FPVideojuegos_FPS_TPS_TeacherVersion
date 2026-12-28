@@ -14,6 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponSO
   weaponName: Sniper
   damage: 3
+  ammoType: 2
+  maxReserveAmmo: 120
+  startingReserveAmmo: 60
+  magazineSize: 30
   fireRate: 1
   isAutomatic: 0
   range: 200
