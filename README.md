@@ -33,9 +33,10 @@ Assets/
 ├── Scenes/                          # Game scenes (Level1 is the main one)
 ├── Scripts/                         # Our C# scripts
 │   ├── Player/                      # Player scripts (CameraModeSwitcher, WeaponArmIK...)
-│   ├── Enemies/                     # Enemy scripts (EnemyAI, HoverMotion, EnemyHealth...)
-│   ├── Weapons/                     # Weapon scripts (Weapon, WeaponSO, WeaponInventory, WeaponPickup...)
-│   ├── UI/                          # UI scripts (WeaponHotbar...)
+│   ├── Enemies/                     # Enemy scripts (EnemyAI, HoverMotion, EnemyHealth, EnemyDeathNotifier...)
+│   ├── Weapons/                     # Weapon scripts (Weapon, WeaponSO, WeaponInventory, WeaponPickup, AmmoInventory...)
+│   ├── Pickups/                     # Pickup scripts (PowerUpPickup)
+│   ├── UI/                          # UI scripts (WeaponHotbar, GameOverScreen, VictoryScreen...)
 │   └── Editor/                      # Editor-only tools (scene builder...)
 ├── Animations/                      # Our Animator Controllers (PlayerArmature with IK Pass, Weapon kickback)
 ├── Materials/                       # Our materials (HoveringRobot...)
@@ -72,6 +73,7 @@ The project is built in small steps. Each step has a **detailed tutorial** in th
 | 9 – Player Crouch | Press **Left Ctrl** to crouch and again to stand up. Two **Mixamo** animations (crouch idle and crouch walk) imported as **Humanoid** clips (loop, root motion *Bake Into Pose*) and mixed in a new **Blend Tree** state of the Animator Controller, with a `Crouch` **bool** parameter. The **CharacterController** gets shorter (`height` and `center`), the camera goes down in both views and the player is slower. **`Physics.CheckCapsule`** stops the player from standing up under a low ceiling, and jumping stands it up first. | [Step 9](Docs/Tutorial_FPS_TPS_Step9_Player_Crouch.md) |
 | 10 – Player Health and Enemy Shoot | The robots stop at 7 m and throw a slow **glowing ball** (prefab with a **Rigidbody** velocity and a **trigger** collider, `Instantiate`) every second when they can see the player (**`Physics.Linecast`**); the player can dodge it or **shoot it** (a `Hitbox` on a layer that collides with nothing in the **Layer Collision Matrix**). The player has **3 lives** (icons at the bottom left, C# event); every hit takes one, flashes the screen red and **shakes the camera** (**Cinemachine Impulse**). With no lives left, a **Game Over** panel with a **Play Again** button (`Time.timeScale`, `SceneManager.LoadScene`). | [Step 10](Docs/Tutorial_FPS_TPS_Step10_Player_Health_Enemy_Shoot.md) |
 | 11 – Hit Effects | Every shot throws **sparks** at the hit point, oriented with the surface **normal**; the robots **explode** (fire, glowing rubble and smoke) with a **Dissipating** Cinemachine Impulse camera shake, and the enemy ball bursts in fire. Our own copies of **Simple FX** effects with URP particle materials, **Scaling Mode: Hierarchy**, and a small **`OneShotEffect`** script that destroys each effect when it ends. | [Step 11](Docs/Tutorial_FPS_TPS_Step11_Hit_Effects.md) |
+| 12 – Per-Weapon Ammo, Pickups, Enemy Spawn Gate and Victory Screen | Per-weapon **ammo reserves with max caps** (`AmmoInventory`), **ammo and shield/health pickups** (`PowerUpPickup`) guarded against double triggers and dynamically resolving ammo from the equipped weapon, an **EnemySpawnGate** that spawns up to **10** `HoveringRobot` enemies on the NavMesh with death tracking, and a **VictoryScreen** panel that unlocks the cursor, pauses with `Time.timeScale`, and supports replay/exit. | – |
 
 ## Roadmap
 
@@ -89,10 +91,11 @@ A tentative plan of the upcoming steps (it may change as we go):
 - [x] Step 9 – Player crouch (Mixamo animations, Left Ctrl toggle)
 - [x] Step 10 – Player health (lives, camera shake, Game Over) and enemies attacking the player
 - [x] Step 11 – Hit effects (impact sparks, robot explosion, ball burst)
-- [ ] Aiming in third person and strafe animations
-- [ ] HUD: ammo and health
-- [ ] Audio and visual effects
-- [ ] Game loop: menus, win and lose conditions
+- [x] Step 12 – Per-weapon ammo caps, ammo/shield pickups, 10-enemy spawn gate and victory screen
+- [x] Aiming in third person and strafe animations
+- [x] HUD: ammo and health
+- [x] Audio and visual effects
+- [x] Game loop: menus, win and lose conditions
 
 ## License
 

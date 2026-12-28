@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.AI;
 
 public class EnemySpawnGate : MonoBehaviour
 {
@@ -10,12 +11,20 @@ public class EnemySpawnGate : MonoBehaviour
     [Header("Spawn Points")]
     [SerializeField] private Transform[] spawnPoints;
     [SerializeField] private float fallbackRadius = 2f;
+    [SerializeField] private float navMeshSampleRadius = 2f;
 
     [Header("Timing & Gate")]
     [SerializeField] private bool triggerOnPlayerEnter = true;
     [SerializeField] private bool triggerOnce = true;
     [SerializeField, Min(0f)] private float spawnInterval = 0.35f;
     [SerializeField] private GameObject gateToDisableOnStart;
+
+    [Header("Victory")]
+    [SerializeField] private VictoryScreen victoryScreen;
+
+    private int aliveEnemies;
+    private bool victoryTriggered;
+    private bool spawnFinished;
 
     private bool hasTriggered;
     private int spawnedCount;
@@ -32,7 +41,6 @@ public class EnemySpawnGate : MonoBehaviour
             return;
         }
 
-        // Ajusta esto si tu jugador usa Tag, layer o un componente como WeaponInventory / PlayerHealth.
         if (!other.GetComponentInParent<PlayerHealth>())
         {
             return;
@@ -56,6 +64,9 @@ public class EnemySpawnGate : MonoBehaviour
 
         hasTriggered = true;
         spawnedCount = 0;
+        aliveEnemies = 0;
+        spawnFinished = false;
+        victoryTriggered = false;
 
         if (gateToDisableOnStart != null)
         {
@@ -77,13 +88,50 @@ public class EnemySpawnGate : MonoBehaviour
                 : transform.position + RandomHorizontalOffset(fallbackRadius);
             Quaternion rotation = point != null ? point.rotation : transform.rotation;
 
-            Instantiate(enemyPrefab, position, rotation);
+            if (navMeshSampleRadius > 0f &&
+                NavMesh.SamplePosition(position, out NavMeshHit hit, navMeshSampleRadius, NavMesh.AllAreas))
+            {
+                position = hit.position;
+            }
+
+            GameObject enemy = Instantiate(enemyPrefab, position, rotation);
+            aliveEnemies++;
             spawnedCount++;
+
+            EnemyDeathNotifier notifier = enemy.GetComponent<EnemyDeathNotifier>();
+            if (notifier == null)
+            {
+                notifier = enemy.AddComponent<EnemyDeathNotifier>();
+            }
+            notifier.Init(this);
 
             if (wait != null && spawnedCount < totalEnemies)
             {
                 yield return wait;
             }
+        }
+
+        spawnFinished = true;
+        CheckVictory();
+    }
+
+    internal void NotifyEnemyDestroyed()
+    {
+        aliveEnemies = Mathf.Max(0, aliveEnemies - 1);
+        CheckVictory();
+    }
+
+    private void CheckVictory()
+    {
+        if (victoryTriggered || !spawnFinished || aliveEnemies > 0)
+        {
+            return;
+        }
+
+        victoryTriggered = true;
+        if (victoryScreen != null)
+        {
+            victoryScreen.Show();
         }
     }
 
